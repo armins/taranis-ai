@@ -1,0 +1,54 @@
+FROM --platform=linux/386 i386/debian:trixie-slim
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG PYTHON_VERSION=3.13.5
+
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    ca-certificates \
+    curl \
+    git \
+    libbz2-dev \
+    libffi-dev \
+    libgdbm-dev \
+    liblzma-dev \
+    libncursesw6 \
+    libreadline-dev \
+    libsqlite3-dev \
+    libssl-dev \
+    redis-server \
+    sqlite3 \
+    tk-dev \
+    wget \
+    xz-utils \
+    zlib1g-dev \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN curl -fsSLO "https://www.python.org/ftp/python/${PYTHON_VERSION}/Python-${PYTHON_VERSION}.tar.xz" \
+  && tar -xf "Python-${PYTHON_VERSION}.tar.xz" \
+  && cd "Python-${PYTHON_VERSION}" \
+  && ./configure --prefix=/opt/python --enable-optimizations --with-ensurepip=install \
+  && make -j"$(nproc)" \
+  && make install \
+  && cd / \
+  && rm -rf "Python-${PYTHON_VERSION}" "Python-${PYTHON_VERSION}.tar.xz"
+
+ENV PATH="/opt/python/bin:${PATH}"
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/root/.local/bin:/opt/python/bin:${PATH}"
+
+RUN useradd -m user && echo "user:password" | chpasswd && echo "root:password" | chpasswd
+
+WORKDIR /workdir
+COPY . /workdir
+
+RUN mkdir -p /workdir/browservm/state
+
+RUN cd /workdir/src/models && uv sync --frozen --python /opt/python/bin/python3 \
+  && cd /workdir/src/core && uv sync --frozen --python /opt/python/bin/python3 \
+  && cd /workdir/src/frontend && uv sync --frozen --python /opt/python/bin/python3 \
+  && cd /workdir/src/worker && uv sync --frozen --python /opt/python/bin/python3
+
+RUN chmod +x /workdir/browservm/prepare-runtime.sh /workdir/browservm/run-demo.sh /workdir/browservm/build-image.sh
+
+CMD ["/bin/sh", "-lc", "cd /workdir && ./browservm/run-demo.sh"]

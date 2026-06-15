@@ -14,6 +14,10 @@ celerybeat-schedule
 .hypothesis
 git_info.json
 taranis_data/
+browservm/build/
+browservm/state/
+browservm/custom-disk-images/
+browservm/host/config.js
 
 # temporary files of editors
 .DS_Store

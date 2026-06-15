@@ -3,6 +3,7 @@ from typing import Literal
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from core.config import Config
 from core.managers import queue_manager
 from core.managers.db_manager import db
 
@@ -18,7 +19,10 @@ def get_health_response() -> tuple[dict[str, bool | dict[str, HealthStatus]], in
     if broker_health_applicable():
         broker_status = check_broker()
         services["broker"] = broker_status
-        services["workers"] = check_workers() if broker_status == "up" else "down"
+        if not Config.HEALTHCHECK_REQUIRE_WORKERS:
+            services["workers"] = "n/a"
+        else:
+            services["workers"] = check_workers() if broker_status == "up" else "down"
     else:
         services["broker"] = "n/a"
         services["workers"] = "n/a"

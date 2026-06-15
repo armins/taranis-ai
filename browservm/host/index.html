@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Taranis Browser VM</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="eyebrow">Browser VM Demo</span>
+          <h1>Taranis</h1>
+          <p>Boot a trimmed Taranis stack inside a CheerpX VM and switch to the bridged UI when it is reachable.</p>
+        </div>
+
+        <ol class="steps" id="boot-steps">
+          <li data-step="image">Load base image</li>
+          <li data-step="overlay">Attach persistent overlay</li>
+          <li data-step="vm">Start Linux runtime</li>
+          <li data-step="services">Launch Taranis services</li>
+          <li data-step="bridge">Open bridged UI</li>
+        </ol>
+
+        <div class="status-card">
+          <div class="status-label">Status</div>
+          <div class="status-value" id="status-text">Waiting to boot</div>
+          <div class="status-hint" id="status-hint">Configure `config.js` and press Start.</div>
+        </div>
+
+        <button class="primary" id="start-button" type="button">Start Taranis</button>
+        <button class="secondary" id="toggle-terminal" type="button">Hide terminal</button>
+      </aside>
+
+      <main class="main-panel">
+        <section class="surface app-surface">
+          <div class="surface-header">
+            <h2>Application</h2>
+            <span id="app-state">Bridge unavailable</span>
+          </div>
+          <div class="app-placeholder" id="placeholder">
+            <p>The VM can boot immediately, but the app view needs a host-side bridge URL.</p>
+            <p>Set `window.TARANIS_BROWSER_VM_CONFIG.appUrl` in `config.js` to the URL your custom WebVM/CheerpX host exposes.</p>
+          </div>
+          <iframe id="app-frame" title="Taranis UI"></iframe>
+        </section>
+
+        <section class="surface terminal-surface" id="terminal-surface">
+          <div class="surface-header">
+            <h2>Boot Console</h2>
+            <span>Supervisor logs</span>
+          </div>
+          <pre id="console"></pre>
+        </section>
+      </main>
+    </div>
+
+    <script src="./config.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

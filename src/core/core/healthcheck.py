@@ -8,8 +8,9 @@ from core.config import Config
 
 def main() -> int:
     port = int(os.getenv("GRANIAN_PORT", "8080"))
+    application_root = "" if Config.APPLICATION_ROOT == "/" else Config.APPLICATION_ROOT.rstrip("/")
 
-    url = f"http://127.0.0.1:{port}{Config.APPLICATION_ROOT}api/health"
+    url = f"http://127.0.0.1:{port}{application_root}/api/health"
 
     try:
         requests.get(url, timeout=5).raise_for_status()

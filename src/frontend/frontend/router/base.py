@@ -58,6 +58,11 @@ class HealthView(MethodView):
         return render_template("health/index.html")
 
 
+class MachineHealthView(MethodView):
+    def get(self):
+        return jsonify({"application": "frontend", "status": "ok"})
+
+
 class FaviconView(MethodView):
     def get(self):
         return send_from_directory("static/assets", "favicon.ico", mimetype="image/vnd.microsoft.icon")
@@ -89,6 +94,7 @@ def init(app: Flask):
     base_bp = Blueprint("base", __name__, url_prefix=app.config["APPLICATION_ROOT"])
 
     base_bp.add_url_rule("/health", view_func=HealthView.as_view("health"))
+    base_bp.add_url_rule("/healthz", view_func=MachineHealthView.as_view("healthz"))
     base_bp.add_url_rule("/", view_func=DashboardView.as_view("dashboard"))
     base_bp.add_url_rule("/favicon.ico", view_func=FaviconView.as_view("favicon"))
     app.add_url_rule("/favicon.ico", view_func=FaviconView.as_view("favicon_base"))
